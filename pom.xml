@@ -34,7 +34,7 @@
          managed Spring Framework 7.0.10 carries the fixes for the three critical
          findings reported by the supply-chain scan (fixed in 7.0.9+). Spring Cloud
          2025.1.x is the release train built against Boot 4.0/4.1. -->
-    <spring-boot.version>4.1.2</spring-boot.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
     <spring-cloud.version>2025.1.4</spring-cloud.version>
   </properties>
 
@@ -44,7 +44,7 @@
       <dependency>
         <groupId>com.google.guava</groupId>
         <artifactId>guava</artifactId>
-        <version>33.7.2-jre</version>
+        <version>33.8.0-jre</version>
       </dependency>
       <dependency>
         <groupId>org.xerial.snappy</groupId>
@@ -57,7 +57,7 @@
       <dependency>
         <groupId>org.bouncycastle</groupId>
         <artifactId>bcprov-jdk18on</artifactId>
-        <version>1.86</version>
+        <version>1.87</version>
       </dependency>
       <!-- Used by the course and learn services for upload and playback signing.
            8.6.0 is the first release above CVE-2025-59952. -->
@@ -91,7 +91,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.11.0</version>
+        <version>3.12.0</version>
         <configuration>
           <ratchetFrom>origin/develop</ratchetFrom>
           <java>
@@ -112,12 +112,12 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>
-          <version>3.13.0</version>
+          <version>3.16.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.2.5</version>
+          <version>3.7.0</version>
         </plugin>
         <plugin>
           <groupId>org.springframework.boot</groupId>

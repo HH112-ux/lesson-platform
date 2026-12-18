@@ -48,7 +48,7 @@
     <dependency>
       <groupId>com.alipay.sdk</groupId>
       <artifactId>alipay-sdk-java</artifactId>
-      <version>4.40.1067.ALL</version>
+      <version>4.40.1107.ALL</version>
       <exclusions>
         <exclusion>
           <groupId>commons-logging</groupId>
