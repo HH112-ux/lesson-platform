@@ -35,7 +35,7 @@
          findings reported by the supply-chain scan (fixed in 7.0.9+). Spring Cloud
          2025.1.x is the release train built against Boot 4.0/4.1. -->
     <spring-boot.version>4.1.2</spring-boot.version>
-    <spring-cloud.version>2025.1.4</spring-cloud.version>
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
   </properties>
 
   <dependencyManagement>
