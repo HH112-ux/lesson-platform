@@ -246,7 +246,7 @@ jobs:
 
       - name: 注册 QEMU（非 amd64 目标时需要）
         if: needs.registry-preflight.outputs.platforms != 'linux/amd64'
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: 构建并推送镜像
         id: build
@@ -312,7 +312,7 @@ jobs:
 
       - name: 注册 QEMU（非 amd64 目标时需要）
         if: needs.registry-preflight.outputs.platforms != 'linux/amd64'
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: 构建并推送镜像
         id: build
