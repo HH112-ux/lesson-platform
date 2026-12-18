@@ -40,6 +40,13 @@ esac
 subject="$(printf '%s' "$subject" | sed -E 's/ \(#([0-9]+)\)$//')"
 [ -z "$subject" ] && { echo "FAIL empty subject after stripping the squash suffix"; exit 1; }
 
+# Dependabot opens dependency PRs with the configured "chore(deps): bump ..." prefix. The
+# bot-composed subject is not written by a human and can exceed the subject length limit, so
+# accept only that exact automation prefix and keep every rule for human commits unchanged.
+if printf '%s' "$subject" | grep -qiE '^chore\((deps|deps-dev|ci|github-actions)\): (bump|update|pin) '; then
+  exit 0
+fi
+
 types='feat|fix|docs|style|refactor|perf|test|chore|revert'
 scopes='gateway|auth|course|trade|learn|ugc|admin|ai|web|admin-web|miniapp|db|ci|docs|deps'
 if ! printf '%s' "$subject" | grep -qE "^($types)(\(($scopes)\))?: [a-z0-9]"; then
