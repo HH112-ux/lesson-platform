@@ -16,7 +16,7 @@
     "vue": "^3.4.38"
   },
   "devDependencies": {
-    "@eslint/js": "^9.9.0",
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "^5.1.2",
     "eslint": "^9.9.0",
     "eslint-plugin-vue": "^9.27.0",
