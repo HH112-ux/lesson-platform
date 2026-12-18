@@ -1,7 +1,64 @@
 # 课程平台 · 本地可运行初版
 
+[![backend-ci](https://github.com/HH112-ux/lesson-platform/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/HH112-ux/lesson-platform/actions/workflows/backend-ci.yml)
+[![frontend-ci](https://github.com/HH112-ux/lesson-platform/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/HH112-ux/lesson-platform/actions/workflows/frontend-ci.yml)
+[![e2e-ci](https://github.com/HH112-ux/lesson-platform/actions/workflows/e2e-ci.yml/badge.svg)](https://github.com/HH112-ux/lesson-platform/actions/workflows/e2e-ci.yml)
+[![Java 17](https://img.shields.io/badge/Java-17-orange.svg)](https://openjdk.org/projects/jdk/17/)
+[![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F.svg)](https://spring.io/projects/spring-boot)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 一条命令拉起 MySQL、Redis、MinIO、全部后端服务、学员 Web 与运营后台，并导入演示数据。
 用于本地联调与主链路演示，包含模拟支付、退款与权益演练；真实支付宝渠道、对账、AI 与 UGC 能力不在本地栈范围，见文末「已知限制」。
+
+## 架构概览
+
+```mermaid
+flowchart TB
+    subgraph CLIENT["客户端"]
+        WEB["学员 Web<br/>apps/web"]
+        ADMIN["运营后台<br/>apps/admin"]
+        MP["微信小程序<br/>apps/miniapp"]
+    end
+
+    GW["lp-gateway :8080<br/>路由 · JWT 校验 · 身份注入 · 限流"]
+
+    subgraph SVC["业务服务"]
+        AUTH["lp-auth-service :8101<br/>登录 · Token · 用户"]
+        COURSE["lp-course-service :8102<br/>课程 · 章节 · 课时 · 审核"]
+        TRADE["lp-trade-service :8103<br/>订单 · 模拟支付 · 退款 · outbox 中继"]
+        LEARN["lp-learn-service :8104<br/>权益 · 播放签名 · 学习进度"]
+        OPS["lp-admin-service :8106<br/>看板 · 审核队列 · 审计"]
+    end
+
+    subgraph DATA["数据与存储"]
+        MYSQL[("MySQL 8<br/>lp_ums · lp_cms · lp_oms · lp_lms · lp_ops")]
+        REDIS[("Redis 7<br/>刷新令牌 · 幂等键 · 购买票据 · 登录限流")]
+        MINIO[("MinIO<br/>课程媒体与预签名播放地址")]
+    end
+
+    WEB --> GW
+    ADMIN --> GW
+    MP --> GW
+    GW --> AUTH
+    GW --> COURSE
+    GW --> TRADE
+    GW --> LEARN
+    GW --> OPS
+    AUTH --> MYSQL
+    AUTH --> REDIS
+    COURSE --> MYSQL
+    COURSE --> MINIO
+    TRADE --> MYSQL
+    TRADE --> REDIS
+    LEARN --> MYSQL
+    LEARN --> MINIO
+    OPS --> MYSQL
+    TRADE -->|"支付 / 退款后写 entitlement_outbox<br/>定时中继 · 退避重试 · 幂等投递"| LEARN
+```
+
+- **按域分库**：网关统一鉴权与路由，认证、课程、交易、学习、运营分别归属 `lp_ums / lp_cms / lp_oms / lp_lms / lp_ops`。
+- **最终一致**：支付成功或退款成功后，`trade-service` 在同一事务写入 `entitlement_outbox`，由定时中继至少一次投递到 `learn-service`，唯一键 `uk_user_course` 吸收重复；失败退避重试，超限进入死信并可经运维接口重放，同时暴露 `entitlement_outbox_pending` / `entitlement_outbox_failed` 指标。
+- **当前边界**：`lp-ai-service` 与 `lp-ugc-service` 仅有模块骨架，AI 与 UGC 能力未接入；Nacos 配置中心与 RocketMQ 尚未接入业务代码，核心链路不依赖二者。真实支付渠道与对账边界见[已知限制](#已知限制)。
 
 ## 前置依赖
 
